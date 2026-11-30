@@ -1,0 +1,295 @@
+
+.stratum-landing .workflow-result {
+  border-top: 1px solid #303032;
+  padding: 24px;
+  background: #101011;
+  animation: interactive-enter .4s ease both;
+}
+
+.stratum-landing .result-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  font: 10px monospace;
+  letter-spacing: 1px;
+  color: #92928e;
+}
+
+.stratum-landing .result-status {
+  color: #b5c7b8;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.result-status i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #b5c7b8;
+}
+
+.result-body {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 24px;
+  margin-top: 22px;
+}
+
+.result-body h3 {
+  font-size: 24px;
+  letter-spacing: -.8px;
+  font-weight: 450;
+  margin: 0 0 8px;
+}
+
+.result-body p,
+.delivery-app p,
+.feature-expanded p,
+.assurance-inspector p {
+  color: #a0a09c;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.result-records {
+  display: grid;
+  gap: 10px;
+  font: 11px/1.6 monospace;
+  color: #ccc;
+}
+
+.result-records > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.result-records svg {
+  flex-shrink: 0;
+  color: #a6b9ab;
+}
+
+.delivery-preview {
+  margin-top: 24px;
+  border: 1px solid #363638;
+  background: #0b0b0c;
+}
+
+.delivery-browser {
+  padding: 12px 15px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  border-bottom: 1px solid #303032;
+  font: 9px monospace;
+  color: #888;
+}
+
+.delivery-browser > span:first-child {
+  display: flex;
+  gap: 5px;
+}
+
+.delivery-browser i {
+  width: 6px;
+  height: 6px;
+  background: #555;
+  border-radius: 50%;
+}
+
+.delivery-app {
+  padding: 36px 20px;
+  text-align: center;
+  background:
+    radial-gradient(ellipse at top, #232324, transparent 70%);
+}
+
+.delivery-app h3 {
+  font-size: clamp(26px, 4vw, 44px);
+  font-weight: 450;
+  letter-spacing: -1.5px;
+  margin: 15px 0;
+}
+
+.delivery-app .landing-kicker {
+  margin-top: 18px;
+}
+
+.delivery-app .landing-outline {
+  margin: 20px auto 0;
+}
+
+.delivery-health {
+  width: min(100%, 300px);
+  margin: 20px auto 0;
+  text-align: left;
+  padding: 16px;
+  border: 1px solid #333;
+  color: #b5c7b8;
+  background: #080809;
+  animation: interactive-enter .3s ease both;
+}
+
+/* Infrastructure cards */
+
+.stratum-landing .feature-interaction {
+  display: grid;
+  place-items: center;
+  background: transparent;
+  border: 1px solid #363638;
+  border-radius: 3px;
+  padding: 10px;
+  cursor: pointer;
+  color: #aaa;
+  transition: background .25s, color .25s;
+}
+
+.stratum-landing .feature-interaction:hover,
+.stratum-landing .feature-interaction[aria-expanded="true"] {
+  background: #262627;
+  color: white;
+}
+
+.feature-interaction .feature-arrow {
+  position: static;
+  transition: transform .25s ease;
+}
+
+.feature-interaction[aria-expanded="true"] .feature-arrow {
+  transform: rotate(90deg);
+}
+
+.feature-expanded {
+  grid-column: 1 / -1;
+  padding: 24px;
+  border: 1px solid #303032;
+  background: #111112;
+  animation: interactive-enter .4s ease both;
+}
+
+.feature-expanded h3 {
+  margin-top: 12px;
+}
+
+.feature-evidence {
+  display: grid;
+  gap: 12px;
+  margin: 22px 0;
+}
+
+.feature-evidence > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font: 11px/1.5 monospace;
+  overflow-wrap: anywhere;
+  color: #ccc;
+}
+
+.feature-evidence i {
+  width: 5px;
+  height: 5px;
+  background: #aaa;
+  flex-shrink: 0;
+}
+
+/* Interactive assurance architecture */
+
+.stratum-landing button.assurance-layer {
+  width: 100%;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  color: inherit;
+  transition:
+    border-color .25s,
+    background .25s,
+    transform .25s;
+}
+
+.stratum-landing button.assurance-layer.selected {
+  border-color: #969692;
+  background: #252526;
+}
+
+.assurance-layer.selected > i {
+  background: #b5c7b8;
+  box-shadow: 0 0 12px #b5c7b844;
+}
+
+.assurance-inspector {
+  margin-top: 18px;
+  padding: 22px;
+  border: 1px solid #39393b;
+  background: #101011;
+  animation: interactive-enter .35s ease both;
+}
+
+.assurance-inspector h3 {
+  margin: 14px 0;
+  font-size: 22px;
+  font-weight: 450;
+  letter-spacing: -.5px;
+}
+
+.assurance-control {
+  padding: 16px 0;
+  border-top: 1px solid #303032;
+  display: grid;
+  gap: 8px;
+}
+
+.assurance-control span {
+  font: 9px monospace;
+  letter-spacing: 1px;
+  color: #888;
+}
+
+.assurance-control strong {
+  font-size: 12px;
+  line-height: 1.6;
+  font-weight: 450;
+}
+
+@keyframes interactive-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 700px) {
+  .result-body {
+    grid-template-columns: 1fr;
+  }
+
+  .stratum-landing .workflow-result {
+    padding: 16px;
+  }
+
+  .feature-expanded,
+  .assurance-inspector {
+    padding: 16px;
+    min-width: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workflow-result,
+  .feature-expanded,
+  .assurance-inspector,
+  .delivery-health {
+    animation: none !important;
+  }
+}

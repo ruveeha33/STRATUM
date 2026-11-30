@@ -1,0 +1,64 @@
+#!/usr/local/bin/python
+
+import sys
+from pathlib import Path
+
+sys.path.insert(
+    0, str(Path(__file__).resolve().parents[3])
+)
+
+from auth.identity import connect
+
+
+def main():
+    repository_path = str(Path.cwd().resolve())
+
+    with connect() as db:
+        repository = db.execute(
+            """
+            SELECT id FROM repositories
+            WHERE disk_path=%s
+            """,
+            (repository_path,),
+        ).fetchone()
+
+        if not repository:
+            raise RuntimeError("Repository identity unavailable")
+
+        protected = db.execute(
+            """
+            SELECT branch FROM protected_branches
+            WHERE repository_id=%s
+            """,
+            (repository["id"],),
+        ).fetchall()
+
+    protected_refs = {
+        "refs/heads/" + item["branch"]
+        for item in protected
+    }
+
+    for line in sys.stdin:
+        old, new, ref = line.strip().split()
+
+        # Reject creation, modification, force-push
+        # and deletion of protected branches.
+        if ref in protected_refs:
+            print(
+                "STRATUM: Protected branch. "
+                "Use an approved pull request.",
+                file=sys.stderr,
+            )
+            return 1
+
+    return 0
+
+
+try:
+    sys.exit(main())
+except Exception:
+    print(
+        "STRATUM: Branch policy verification unavailable.",
+        file=sys.stderr,
+    )
+    sys.exit(1)

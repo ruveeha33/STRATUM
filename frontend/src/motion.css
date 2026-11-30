@@ -1,0 +1,539 @@
+
+/* STRATUM / MOTION SYSTEM 4.0 */
+
+:root {
+  --motion-x: -1000px;
+  --motion-y: -1000px;
+  --motion-scroll: 0px;
+  --motion-ease: cubic-bezier(.2,.75,.2,1);
+}
+
+/* Ambient workspace architecture */
+
+.app-shell {
+  position: relative;
+  isolation: isolate;
+}
+
+.app-shell::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+
+  background-image:
+    linear-gradient(#ffffff04 1px, transparent 1px),
+    linear-gradient(90deg, #ffffff04 1px, transparent 1px);
+
+  background-size: 48px 48px;
+
+  mask-image: radial-gradient(
+    ellipse at 70% 30%,
+    black,
+    transparent 85%
+  );
+
+  animation: stratum-grid-drift 45s linear infinite;
+}
+
+@keyframes stratum-grid-drift {
+  to {
+    background-position: 48px 48px;
+  }
+}
+
+.app-shell::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+
+  background: radial-gradient(
+    380px circle at var(--motion-x) var(--motion-y),
+    #ffffff05,
+    transparent 100%
+  );
+}
+
+/* Fluid component entrances */
+
+.motion-visible {
+  animation: stratum-component-enter
+    .48s var(--motion-ease) both;
+
+  animation-delay: var(--motion-delay, 0ms);
+}
+
+@keyframes stratum-component-enter {
+  from {
+    opacity: .3;
+    translate: 0 9px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+/* Localized cursor lighting */
+
+.panel,
+.metric,
+.repo-card,
+.system-topology,
+.finding,
+.gate,
+.pipeline-node,
+.landing-feature,
+.assurance-layer,
+.demo-stage {
+  position: relative;
+  isolation: isolate;
+}
+
+.motion-hover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  z-index: -1;
+
+  background: radial-gradient(
+    240px circle at
+      var(--local-x, 50%)
+      var(--local-y, 50%),
+    #ffffff09,
+    transparent 100%
+  );
+}
+
+/* Precision navigation */
+
+.nav button {
+  transition:
+    background .25s var(--motion-ease),
+    color .25s var(--motion-ease),
+    translate .25s var(--motion-ease);
+}
+
+.nav button:hover {
+  translate: 3px 0;
+}
+
+.nav button svg {
+  transition: transform .3s var(--motion-ease);
+}
+
+.nav button:hover svg {
+  transform: scale(1.12);
+}
+
+.repo-tabs button {
+  position: relative;
+  transition: color .25s ease;
+}
+
+.repo-tabs button:hover {
+  color: #efefef;
+}
+
+/* Moving status indicators */
+
+.status.running,
+.status.verifying,
+.status.queued,
+.status.pending {
+  animation: stratum-status-breathe
+    2.4s ease-in-out infinite;
+}
+
+@keyframes stratum-status-breathe {
+  50% {
+    opacity: .62;
+  }
+}
+
+/* Actual active execution only */
+
+.pipeline-node:has(.status.running),
+.topology-node.active {
+  box-shadow: 0 0 20px #cdb5820a;
+}
+
+.pipeline-node:has(.status.running) {
+  animation: stratum-active-run
+    2.7s ease-in-out infinite;
+}
+
+@keyframes stratum-active-run {
+  50% {
+    border-color: #cdb582;
+    box-shadow: 0 0 22px #cdb58218;
+  }
+}
+
+.pipeline-connector {
+  overflow: hidden;
+}
+
+.pipeline-node:has(.status.running)
+  + .pipeline-connector::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -25%;
+  height: 100%;
+  width: 25%;
+  background: #cdb582;
+  animation: stratum-execution-flow
+    1.5s linear infinite;
+}
+
+@keyframes stratum-execution-flow {
+  to { left: 100%; }
+}
+
+/* Table interaction */
+
+tbody tr {
+  transition:
+    background .22s ease,
+    box-shadow .22s ease;
+}
+
+tbody tr:hover {
+  box-shadow: inset 2px 0 #a0a09b;
+}
+
+.file-row {
+  transition:
+    background .22s ease,
+    padding-left .22s var(--motion-ease);
+}
+
+.file-row:hover {
+  padding-left: 22px;
+}
+
+/* Cinematic dialogs */
+
+.overlay {
+  animation: stratum-overlay-enter .22s ease both;
+}
+
+.modal {
+  animation: stratum-dialog-enter
+    .32s var(--motion-ease) both;
+}
+
+@keyframes stratum-overlay-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes stratum-dialog-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Button micro-interactions */
+
+.primary,
+.secondary,
+.landing-primary,
+.landing-enter,
+.landing-outline,
+.icon-button {
+  transition:
+    background .23s ease,
+    border-color .23s ease,
+    transform .23s var(--motion-ease),
+    box-shadow .23s ease;
+}
+
+button:not(:disabled):active {
+  scale: .97;
+}
+
+.primary svg,
+.secondary svg,
+.landing-primary svg,
+.landing-enter svg {
+  transition: translate .25s var(--motion-ease);
+}
+
+.primary:hover svg,
+.secondary:hover svg,
+.landing-primary:hover svg,
+.landing-enter:hover svg {
+  translate: 2px 0;
+}
+
+/* Enhanced flagship landing experience */
+
+.landing-hero .landing-architecture {
+  transform: translateY(
+    calc(var(--motion-scroll) * .12)
+  ) scale(1.04);
+}
+
+.landing-hero {
+  isolation: isolate;
+}
+
+.landing-hero::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+
+  background: radial-gradient(
+    420px circle at var(--motion-x) var(--motion-y),
+    #ffffff06,
+    transparent 100%
+  );
+
+  z-index: 1;
+}
+
+.landing-feature h3 {
+  transition:
+    color .3s ease,
+    translate .3s var(--motion-ease);
+}
+
+.landing-feature:hover h3 {
+  translate: 5px 0;
+  color: #fff;
+}
+
+.landing-feature > svg {
+  transition: transform .4s var(--motion-ease);
+}
+
+.landing-feature:hover > svg {
+  transform: scale(1.12);
+}
+
+.demo-stage svg {
+  transition:
+    transform .4s var(--motion-ease),
+    color .3s ease;
+}
+
+.demo-stage.active svg {
+  transform: translateY(-3px);
+}
+
+.assurance-layer {
+  transition:
+    transform .35s var(--motion-ease),
+    border-color .35s ease,
+    background .35s ease;
+}
+
+.assurance-layer:hover {
+  background: #1e1e20;
+}
+
+/* Permanent workspace home button */
+
+.workspace-home-link {
+  position: fixed;
+  inset: 78px auto auto 16px;
+  z-index: 46;
+
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+
+  width: 185px;
+  min-height: 36px;
+  padding: 9px 12px;
+
+  border: 1px solid #363638;
+  background: #111112;
+  color: #cececa;
+  border-radius: 4px;
+
+  font-size: 11px;
+  font-weight: 450;
+  backdrop-filter: blur(15px);
+
+  transition:
+    background .2s ease,
+    border-color .2s ease;
+}
+
+.workspace-home-link:hover {
+  background: #1e1e20;
+  border-color: #858580;
+}
+
+.workspace-home-link svg:last-child {
+  margin-left: auto;
+}
+
+/* Allow room for Home in the desktop sidebar. */
+
+body:has(.app-shell) .sidebar {
+  padding-top: 88px;
+}
+
+/* Keep Home available on authentication screens. */
+
+body:not(:has(.app-shell))
+  .workspace-home-link {
+  top: 20px;
+  left: 20px;
+  width: auto;
+}
+
+/* Compact Home button on mobile */
+
+@media (max-width: 800px) {
+  .workspace-home-link {
+    inset: auto auto 16px 16px;
+    width: auto;
+    min-height: 40px;
+    z-index: 60;
+  }
+
+  body:has(.app-shell) .sidebar {
+    padding-top: 24px;
+  }
+
+  .app-shell::after {
+    display: none;
+  }
+}
+
+/* Accessibility and performance safeguards */
+
+@media (pointer: coarse) {
+  .motion-hover::after,
+  .app-shell::after,
+  .landing-hero::after {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .motion-visible,
+  .app-shell::before,
+  .pipeline-node,
+  .status,
+  .modal,
+  .overlay {
+    animation: none !important;
+  }
+
+  .motion-hover::after,
+  .app-shell::after,
+  .landing-hero::after {
+    display: none;
+  }
+
+  .landing-hero .landing-architecture {
+    transform: none;
+  }
+
+  button,
+  .file-row,
+  .landing-feature,
+  .nav button {
+    transition: none !important;
+    translate: none !important;
+    scale: 1 !important;
+  }
+}
+
+/* Functional Home navigation */
+
+.sidebar-home {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 11px;
+  margin-bottom: 15px;
+  background: #151516;
+  border: 1px solid #323234;
+  border-radius: 4px;
+  color: #deded9;
+  font-size: 12px;
+}
+
+.sidebar-home svg:last-child {
+  margin-left: auto;
+}
+
+.sidebar-home:hover {
+  background: #202021;
+  border-color: #777;
+}
+
+body:has(.app-shell) .workspace-home-link {
+  display: none;
+}
+
+body:has(.app-shell) .sidebar {
+  padding-top: 28px;
+}
+
+.topbar-home {
+  flex-shrink: 0;
+}
+
+/* Real operational states */
+
+.pipeline-node:has(.status.running) {
+  animation: stratum-active-run 2.7s ease-in-out infinite;
+}
+
+.status.degraded {
+  color: var(--red, #e08c8b);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pipeline-node:has(.status.running) {
+    animation: none !important;
+  }
+}
+
+/* Accessible engineering record navigation */
+
+.record-title-link {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  border-radius: 2px;
+  padding: 3px 0;
+  margin: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: color .2s ease;
+}
+
+.record-title-link:hover {
+  color: #ffffff;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.record-title-link:focus-visible {
+  outline: 1px solid #aaaaaa;
+  outline-offset: 4px;
+}

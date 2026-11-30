@@ -1,0 +1,258 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$ROOT"
+
+RUNTIME="$ROOT/storage/runtime"
+LOGS="$ROOT/storage/logs"
+
+mkdir -p "$RUNTIME" "$LOGS"
+
+GREEN='\033[0;32m'
+GRAY='\033[0;90m'
+RED='\033[0;31m'
+RESET='\033[0m'
+
+ok() {
+    printf "${GREEN}[OK]${RESET} %s\n" "$*"
+}
+
+fail() {
+    printf "${RED}[ERROR]${RESET} %s\n" "$*" >&2
+}
+
+banner() {
+    echo ""
+    echo "  S T R A T U M"
+    echo "  Independent Software Engineering Infrastructure"
+    echo "  ------------------------------------------------"
+    echo ""
+}
+
+wait_http() {
+    local url="$1"
+
+    for attempt in $(seq 1 60); do
+        if curl -fsS --max-time 2 "$url" >/dev/null 2>&1; then
+            return 0
+        fi
+
+        sleep 1
+    done
+
+    return 1
+}
+
+start_worker() {
+    if pgrep -f '[p]ython.*scripts/stratum_worker.py' >/dev/null; then
+        ok "Existing worker detected"
+        return
+    fi
+
+    nohup python3 -u scripts/stratum_worker.py \
+        >> "$LOGS/worker.log" 2>&1 </dev/null &
+
+    local pid=$!
+
+    echo "$pid" > "$RUNTIME/worker.pid"
+
+    sleep 3
+
+    if ! kill -0 "$pid" 2>/dev/null; then
+        fail "Worker failed to start"
+        tail -n 30 "$LOGS/worker.log"
+        return 1
+    fi
+
+    ok "CI/CD worker started"
+}
+
+start_frontend() {
+    if curl -fsS \
+        http://127.0.0.1:4173/api/v1/health \
+        >/dev/null 2>&1; then
+
+        ok "Existing frontend detected"
+        return
+    fi
+
+    (
+        cd "$ROOT/frontend"
+        npm run build
+    )
+
+    (
+        cd "$ROOT/frontend"
+
+        nohup ./node_modules/.bin/vite preview \
+            --host 127.0.0.1 \
+            --port 4173 \
+            --strictPort \
+            >> "$LOGS/frontend.log" 2>&1 </dev/null &
+
+        echo $! > "$RUNTIME/frontend.pid"
+    )
+
+    if wait_http "http://127.0.0.1:4173/api/v1/health"; then
+        ok "Frontend and API proxy ready"
+    else
+        fail "Frontend failed to start"
+        tail -n 30 "$LOGS/frontend.log"
+        return 1
+    fi
+}
+
+start() {
+    banner
+
+    docker compose up -d --wait --wait-timeout 180
+
+    wait_http "http://127.0.0.1:8765/api/v1/health"
+    ok "Backend infrastructure ready"
+
+    wait_http "http://127.0.0.1:8766/health"
+    ok "Deployment hosting ready"
+
+    start_worker
+    start_frontend
+
+    echo ""
+    echo "  STRATUM IS AVAILABLE"
+    echo ""
+    echo "  Platform:  http://localhost:4173/"
+    echo "  Workspace: http://localhost:4173/#/overview"
+    echo "  API:       http://localhost:8765/docs"
+    echo ""
+}
+
+stop_process() {
+    local name="$1"
+    local expected="$2"
+    local file="$RUNTIME/$name.pid"
+
+    if [ ! -f "$file" ]; then
+        echo "$name: no launcher-managed process"
+        return
+    fi
+
+    local pid
+    pid="$(cat "$file")"
+
+    if [[ "$pid" =~ ^[0-9]+$ ]] &&
+       kill -0 "$pid" 2>/dev/null; then
+
+        local command
+        command="$(ps -p "$pid" -o args= || true)"
+
+        if [[ "$command" != *"$expected"* ]]; then
+            fail "$name PID no longer matches expected process"
+            return 1
+        fi
+
+        kill -TERM "$pid"
+
+        for attempt in $(seq 1 30); do
+            if ! kill -0 "$pid" 2>/dev/null; then
+                break
+            fi
+            sleep 1
+        done
+
+        if kill -0 "$pid" 2>/dev/null &&
+           [[ "$(ps -p "$pid" -o stat=)" != Z* ]]; then
+            fail "$name has not stopped"
+            return 1
+        fi
+    fi
+
+    rm -f "$file"
+    ok "$name stopped"
+}
+
+stop() {
+    banner
+
+    stop_process frontend "vite"
+    stop_process worker "stratum_worker.py"
+
+    if pgrep -f '[p]ython.*scripts/stratum_worker.py' >/dev/null; then
+        fail "External worker still running. Stop it manually first."
+        return 1
+    fi
+
+    docker compose stop
+
+    ok "Platform stopped; persistent data preserved"
+}
+
+probe() {
+    local name="$1"
+    local url="$2"
+
+    if curl -fsS --max-time 3 "$url" >/dev/null 2>&1; then
+        ok "$name"
+    else
+        fail "$name unavailable"
+    fi
+}
+
+status() {
+    banner
+
+    docker compose ps
+    echo ""
+
+    probe "Backend API" \
+        "http://127.0.0.1:8765/api/v1/health"
+
+    probe "Deployment hosting" \
+        "http://127.0.0.1:8766/health"
+
+    probe "Frontend" \
+        "http://127.0.0.1:4173/"
+
+    probe "Frontend API proxy" \
+        "http://127.0.0.1:4173/api/v1/health"
+
+    if pgrep -f '[p]ython.*scripts/stratum_worker.py' >/dev/null; then
+        ok "CI/CD worker process running"
+    else
+        fail "CI/CD worker stopped"
+    fi
+}
+
+case "${1:-status}" in
+    start)
+        start
+        ;;
+    stop)
+        stop
+        ;;
+    restart)
+        stop
+        start
+        ;;
+    status)
+        status
+        ;;
+    logs)
+        docker compose logs --tail=30
+        echo ""
+        tail -n 50 "$LOGS/worker.log" 2>/dev/null || true
+        tail -n 20 "$LOGS/frontend.log" 2>/dev/null || true
+        ;;
+    build)
+        cd "$ROOT/frontend"
+        npm run build
+        ;;
+    test)
+        docker compose exec -T api \
+            python -m pytest tests/integration/ -v
+        ;;
+    *)
+        echo "Usage: ./stratum {start|stop|restart|status|logs|build|test}"
+        exit 1
+        ;;
+esac

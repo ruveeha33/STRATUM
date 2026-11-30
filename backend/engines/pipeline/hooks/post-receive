@@ -1,0 +1,42 @@
+#!/usr/local/bin/python
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+
+from engines.pipeline.engine import enqueue_push
+
+
+repository = Path.cwd().resolve()
+
+for line in sys.stdin:
+    try:
+        old_sha, new_sha, ref = line.strip().split()
+
+        if not ref.startswith("refs/heads/"):
+            continue
+
+        if not new_sha.strip("0"):
+            continue
+
+        branch = ref.removeprefix("refs/heads/")
+
+        run_id = enqueue_push(
+            repository,
+            branch,
+            new_sha,
+        )
+
+        if run_id:
+            print(
+                f"STRATUM: Pipeline #{run_id} registered",
+                flush=True,
+            )
+
+    except Exception as error:
+        print(
+            f"STRATUM: Pipeline registration failed: "
+            f"{type(error).__name__}",
+            file=sys.stderr,
+            flush=True,
+        )
