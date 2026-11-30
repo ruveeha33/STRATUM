@@ -1,14 +1,73 @@
-# STRATUM
+<div align="center">
 
-### Independent Software Engineering Infrastructure
+<img src="docs/assets/stratum-banner.svg" width="100%" alt="STRATUM"/>
 
-From the first commit to the final deployment.
+<br/>
 
-STRATUM is a self-hosted software engineering platform
-that integrates private Git repositories, collaborative
-development, automated CI/CD, security inspection,
-release management and continuous deployment into a
-single engineering environment.
+![Version](https://img.shields.io/badge/Version-1.0.0-111827?style=flat-square)
+![Architecture](https://img.shields.io/badge/Architecture-Self--Hosted-334155?style=flat-square)
+![Runtime](https://img.shields.io/badge/Runtime-Docker-334155?style=flat-square)
+![Environment](https://img.shields.io/badge/Environment-Local-334155?style=flat-square)
+
+**Independent software engineering infrastructure.**
+
+A unified environment for source control, collaboration,
+automated validation, security and controlled software delivery.
+
+[Architecture](#architecture) ·
+[Capabilities](#platform-capabilities) ·
+[Getting Started](#getting-started) ·
+[Verification](#verification)
+
+</div>
+
+---
+
+## Overview
+
+STRATUM integrates the software engineering lifecycle into
+a self-hosted platform, connecting private Git repositories,
+collaborative development, CI/CD execution, security inspection,
+release management and application deployment.
+
+Built for trusted local engineering environments using an
+open-source technology stack.
+
+## Product experience
+
+### Platform landing
+
+<img src="docs/assets/landing.png" width="100%" alt="STRATUM landing page"/>
+
+### Engineering workspace
+
+<img src="docs/assets/workspace.png" width="100%" alt="STRATUM engineering workspace"/>
+
+### Repository intelligence
+
+<img src="docs/assets/repository.png" width="100%" alt="STRATUM repository interface"/>
+
+<details>
+<summary>Responsive mobile experience</summary>
+
+<br/>
+
+<img src="docs/assets/mobile.png" width="320" alt="STRATUM mobile interface"/>
+
+</details>
+
+---
+
+## Engineering verification
+
+| Backend integration | Browser acceptance | Landing interactions | Live pipeline scenarios |
+|:---:|:---:|:---:|:---:|
+| 84 tests | 36 tests | 15 checks | 18 scenarios |
+
+Previously recorded verification results. These are
+not continuous production monitoring metrics.
+
+---
 
 ## Platform capabilities
 
@@ -212,3 +271,16 @@ software engineering infrastructure platform.
 ---
 
 STRATUM / Independent Software Engineering Infrastructure
+
+
+## Additional documentation
+
+- [System architecture](docs/ARCHITECTURE.md)
+- [Verification evidence](docs/VERIFICATION.md)
+
+## Release status
+
+Version 1.0.0 is currently maintained as a private development
+release. Outstanding credential-fixture review and dependency
+remediation must be completed before public distribution.
+

@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="1280" height="400" viewBox="0 0 1280 400">
+
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1">
+      <stop stop-color="#080c12"/>
+      <stop offset="1" stop-color="#151e28"/>
+    </linearGradient>
+
+    <radialGradient id="light">
+      <stop stop-color="#98c5dc" stop-opacity=".16"/>
+      <stop offset="1" stop-color="#98c5dc" stop-opacity="0"/>
+    </radialGradient>
+
+    <pattern id="grid" width="40" height="40"
+             patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none"
+            stroke="#8199ad" stroke-opacity=".07"/>
+    </pattern>
+  </defs>
+
+  <rect width="1280" height="400" rx="12" fill="url(#bg)"/>
+  <rect width="1280" height="400" rx="12" fill="url(#grid)"/>
+
+  <circle cx="1020" cy="200" r="260" fill="url(#light)"/>
+
+  <g fill="none" stroke="#abc9da" stroke-width="1.2">
+    <path d="M1020 70 1170 145 1020 220 870 145Z"/>
+    <path d="M1020 110 1170 185 1020 260 870 185Z"
+          opacity=".65"/>
+    <path d="M1020 150 1170 225 1020 300 870 225Z"
+          opacity=".4"/>
+    <path d="M1020 190 1170 265 1020 340 870 265Z"
+          opacity=".2"/>
+    <path d="M870 145V265 M1170 145V265 M1020 220V340"
+          stroke-dasharray="3 8" opacity=".3"/>
+  </g>
+
+  <g font-family="Arial, Helvetica, sans-serif">
+    <text x="76" y="70" fill="#91aabd"
+          font-size="13" letter-spacing="5">
+      INDEPENDENT ENGINEERING INFRASTRUCTURE
+    </text>
+
+    <text x="70" y="190" fill="#f3f5f7"
+          font-size="106" font-weight="300"
+          letter-spacing="16">STRATUM</text>
+
+    <rect x="76" y="220" width="55" height="2"
+          fill="#abc9da"/>
+
+    <text x="76" y="263" fill="#c0cbd4"
+          font-size="24">
+      From the first commit to the final deployment.
+    </text>
+
+    <text x="76" y="340" fill="#8096a7"
+          font-size="13" letter-spacing="3">
+      SOURCE CONTROL / DEVSECOPS / CI/CD / DELIVERY
+    </text>
+  </g>
+
+  <rect x="1" y="1" width="1278" height="398"
+        rx="12" fill="none" stroke="#293b49"/>
+
+</svg>
